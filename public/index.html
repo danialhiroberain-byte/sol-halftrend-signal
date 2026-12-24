@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>رادار HalfTrend | SOL/USDT</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- بنر سیگنال در بالای صفحه -->
+<div id="banner" class="banner" role="alert" aria-live="assertive">
+  <div class="banner-inner">
+    <span id="bannerIcon" class="banner-icon">↑</span>
+    <div class="banner-text">
+      <strong id="bannerTitle">سیگنال</strong>
+      <span id="bannerSub"></span>
+    </div>
+    <span id="bannerTime" class="banner-time mono"></span>
+    <button id="bannerClose" class="banner-close" aria-label="بستن">×</button>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">HT</span>
+    <div class="brand-text">
+      <strong>HALFTREND <em>RADAR</em></strong>
+      <span>SOL / USDT · تایم‌فریم ۱۵ دقیقه</span>
+    </div>
+  </div>
+  <div class="status-group">
+    <span id="conn" class="chip"><i></i><span id="connText">در حال اتصال…</span></span>
+    <span id="clock" class="chip mono">--:--:--</span>
+  </div>
+</header>
+
+<main>
+  <section class="card hero">
+    <div class="hero-top">
+      <div class="price-wrap">
+        <span class="label">قیمت لحظه‌ای</span>
+        <div class="price-row">
+          <span id="price" class="price mono">—</span>
+          <small class="unit">USDT</small>
+        </div>
+        <span id="change" class="change mono">—</span>
+      </div>
+      <div class="trend-wrap">
+        <span class="label">روند HalfTrend</span>
+        <div id="trend" class="trend">—</div>
+        <span class="label small">خط HalfTrend: <b id="htval" class="mono">—</b></span>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <canvas id="chart"></canvas>
+    </div>
+
+    <div class="hero-foot">
+      <span>آخرین کندل بسته‌شده: <b id="lastCandle" class="mono">—</b></span>
+      <span>آخرین بروزرسانی: <b id="updated" class="mono">—</b></span>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>آخرین سیگنال</h2>
+      <div id="lastSignal" class="last-signal empty">هنوز سیگنالی ثبت نشده است</div>
+    </section>
+
+    <section class="card">
+      <h2>اعلان و صدا</h2>
+      <p class="muted">برای گرفتن اعلان مرورگر و صدای هشدار، نوتیفیکیشن را فعال کنید. اعلان فقط وقتی این صفحه باز است کار می‌کند.</p>
+      <div class="row">
+        <button id="btnNotify" class="btn primary" type="button">فعال‌سازی نوتیفیکیشن مرورگر</button>
+      </div>
+      <div class="row">
+        <button id="btnTestBuy" class="btn small test-buy" type="button">تست سیگنال خرید</button>
+        <button id="btnTestSell" class="btn small test-sell" type="button">تست سیگنال فروش</button>
+      </div>
+      <div id="notifyStatus" class="status-line">وضعیت نوتیفیکیشن: —</div>
+      <div class="sms-row">
+        <span id="smsBadge" class="badge off">پیامک</span>
+        <span id="smsText" class="muted small">فعلاً خاموش است. بعداً با اتصال سرویس پیامک فعال می‌شود.</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>تاریخچهٔ سیگنال‌ها</h2>
+    <div id="history" class="history empty">هنوز سیگنالی نیست</div>
+  </section>
+
+  <section class="card setup">
+    <h2>اتصال به TradingView</h2>
+    <ol class="steps">
+      <li>در TradingView اندیکاتور <b>HalfTrend</b> را روی چارت <span class="mono">SOLUSDT</span> با تایم‌فریم ۱۵ دقیقه اضافه کنید (Amplitude = 2، Channel Deviation = 2).</li>
+      <li>روی اندیکاتور Alert بسازید. Condition را <b>HalfTrend Buy</b> برای خرید یا <b>HalfTrend Sell</b> برای فروش بگذارید و Frequency را <b>Once Per Bar Close</b> انتخاب کنید.</li>
+      <li>در تب Notifications گزینهٔ <b>Webhook URL</b> را فعال کنید و آدرس زیر را بگذارید. این کار به پلن TradingView <b>Essential</b> یا بالاتر نیاز دارد.</li>
+      <li>در کادر Message پیام JSON مربوط به خرید یا فروش را از پایین کپی و جای‌گذاری کنید. برای خرید و فروش دو Alert جدا بسازید.</li>
+    </ol>
+    <div class="kv"><span>Webhook URL</span><code id="hookUrl"></code><button class="btn small copy" data-copy="hookUrl" type="button">کپی</button></div>
+    <div class="kv"><span>Secret</span><code id="hookSecret"></code><button class="btn small copy" data-copy="hookSecret" type="button">کپی</button></div>
+    <div class="kv col"><span>پیام خرید</span><code id="hookMsgBuy" class="wrap"></code><button class="btn small copy" data-copy="hookMsgBuy" type="button">کپی</button></div>
+    <div class="kv col"><span>پیام فروش</span><code id="hookMsgSell" class="wrap"></code><button class="btn small copy" data-copy="hookMsgSell" type="button">کپی</button></div>
+    <p class="muted small note">نکته: TradingView باید بتواند این آدرس را از اینترنت صدا بزند. اگر این پیش‌نمایش موقت است، برای فعال‌سازی همیشگی اپ را روی یک سرور یا دامنهٔ عمومی اجرا کنید.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>محاسبهٔ داخلی هر ۱۵ ثانیه از دادهٔ عمومی Binance انجام می‌شود و فقط کندل بسته‌شده را بررسی می‌کند.</span>
+  <span>این ابزار فقط اطلاع‌رسانی است و توصیهٔ مالی نیست.</span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
