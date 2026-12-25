@@ -16,6 +16,9 @@ jobs:
       - uses: gradle/gradle-build-action@v3
         with:
           gradle-version: 8.7
+      - name: Assemble index.html
+        working-directory: android-app/app/src/main/assets
+        run: cat index.html.part* > index.html
       - name: Build debug APK
         working-directory: android-app
         run: gradle assembleDebug --stacktrace
