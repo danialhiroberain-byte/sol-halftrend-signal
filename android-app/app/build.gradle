@@ -6,8 +6,8 @@ android {
         applicationId "com.solhalftrend.radar"
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
     }
     buildTypes {
         release { minifyEnabled false; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro' }
@@ -18,4 +18,7 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
-dependencies { }
+dependencies {
+    implementation "androidx.work:work-runtime:2.9.1"
+    implementation "androidx.core:core:1.13.1"
+}
