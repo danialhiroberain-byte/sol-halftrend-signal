@@ -52,13 +52,21 @@ public class SignalWorker extends Worker {
 
             SharedPreferences sp = getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             long last = sp.getLong(KEY_LAST_CLOSE, 0L);
-            if (lastC.t > last) {
+            // First run: store baseline, do not notify for old candles.
+            if (last == 0L) {
                 sp.edit().putLong(KEY_LAST_CLOSE, lastC.t).apply();
-                if (buy || sell) {
-                    String title = buy ? "سیگنال خرید SOLUSDT" : "سیگنال فروش SOLUSDT";
-                    showNotification(title, "قیمت: " + lastC.c);
+                return Result.success();
+            }
+            // Notify for every new closed candle that carries a signal.
+            for (int i = 0; i < closed.size(); i++) {
+                Candle c = closed.get(i);
+                if (c.t <= last) continue;
+                if (calc.buy[i] || calc.sell[i]) {
+                    String title = calc.buy[i] ? "سیگنال خرید SOLUSDT" : "سیگنال فروش SOLUSDT";
+                    showNotification(title, "قیمت: " + c.c);
                 }
             }
+            sp.edit().putLong(KEY_LAST_CLOSE, lastC.t).apply();
             return Result.success();
         } catch (Exception e) {
             return Result.retry();
